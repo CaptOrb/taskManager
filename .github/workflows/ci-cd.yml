@@ -92,14 +92,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
       
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-      
+      # Log in before Buildx: setup-buildx pulls moby/buildkit from Docker Hub, and
+      # anonymous pulls from shared runner IPs get throttled with misleading
+      # "unauthorized: incorrect username or password" errors.
       - name: Log in to Docker Hub
         uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
       
       - name: Build and Push Frontend Image
         uses: docker/build-push-action@v7
