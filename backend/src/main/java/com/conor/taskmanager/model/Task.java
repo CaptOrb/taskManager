@@ -2,6 +2,8 @@ package com.conor.taskmanager.model;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -18,10 +20,12 @@ import jakarta.validation.constraints.Size;
 @Entity
 public class Task {
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -47,9 +51,11 @@ public class Task {
     @Column
     private LocalDateTime dueDate;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdDate;
 
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Column(name = "reminder_sent_at")
     private LocalDateTime reminderSentAt;
 

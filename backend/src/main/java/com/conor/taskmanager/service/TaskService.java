@@ -34,12 +34,15 @@ public class TaskService {
     }
 
     @Transactional
-    public Task createTask(Task task, Long userId) {
+    public Task createTask(Task request, Long userId) {
         User user = userLookupService.getUserById(userId);
 
+        // Build a fresh entity from client-settable fields only. Saving the request
+        // object directly would let a client-supplied id turn this into a merge
+        // over another user's task.
+        Task task = new Task(null, request.getTitle(), request.getDescription(),
+                Task.Status.PENDING, Task.Priority.LOW, request.getDueDate());
         task.setUser(user);
-        task.setStatus(Task.Status.PENDING);
-        task.setPriority(Task.Priority.LOW);
 
         return taskRepository.save(task);
     }

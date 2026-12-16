@@ -11,6 +11,7 @@ import com.conor.taskmanager.repository.TaskRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -156,6 +157,28 @@ public class TaskServiceTest {
         assertNotNull(result);
         assertEquals(1, result.getId());
         assertEquals("New Task", result.getTitle());
+    }
+
+    @Test
+    void createTask_whenRequestCarriesExistingId_ignoresIdSoOtherTasksCannotBeOverwritten() {
+        Long userId = 2L;
+        User attacker = new User();
+        attacker.setId(userId);
+
+        Task request = new Task(42, "pwned", "stolen", Status.COMPLETED, Priority.HIGH, null);
+        request.setReminderSentAt(LocalDateTime.now());
+
+        when(userLookupService.getUserById(userId)).thenReturn(attacker);
+        when(taskRepository.save(any(Task.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        taskService.createTask(request, userId);
+
+        ArgumentCaptor<Task> saved = ArgumentCaptor.forClass(Task.class);
+        verify(taskRepository).save(saved.capture());
+        assertNull(saved.getValue().getId());
+        assertNull(saved.getValue().getReminderSentAt());
+        assertEquals(attacker, saved.getValue().getUser());
+        assertEquals("pwned", saved.getValue().getTitle());
     }
 
     @Test
