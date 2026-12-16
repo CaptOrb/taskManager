@@ -3,6 +3,8 @@ package com.conor.taskmanager.controller;
 import static org.hamcrest.Matchers.hasItems;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -289,6 +291,20 @@ public class TaskControllerTest {
                                 .andExpect(status().isForbidden())
                                 .andExpect(jsonPath("$.message")
                                                 .value("You do not have permission to update this task"));
+        }
+
+        @Test
+        public void updateTask_whenStatusIsNull_returnsBadRequest() throws Exception {
+                CustomUserDetails userDetails = createTestUserDetails(1L, "testUser");
+
+                mockMvc.perform(put("/api/tasks/1")
+                                .with(user(userDetails))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"title\":\"T\",\"description\":\"D\",\"status\":null}"))
+                                .andExpect(status().isBadRequest())
+                                .andExpect(jsonPath("$.fieldErrors.status[0]").value("Status cannot be empty"));
+
+                verify(taskService, never()).updateTask(anyInt(), any(Task.class), anyLong());
         }
 
         @Test
